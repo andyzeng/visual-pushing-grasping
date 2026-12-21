@@ -19,12 +19,12 @@ num_obj_complete = args.num_obj_complete
 # Parse data from session (action executed, reward values)
 # NOTE: reward_value_log just stores some value which is indicative of successful grasping, which could be a class ID (reactive) or actual reward value (from MDP, reinforcement) 
 transitions_directory = os.path.join(session_directory, 'transitions')
-executed_action_log = np.loadtxt(os.path.join(transitions_directory, 'executed-action.log.txt'), delimiter=' ')
+executed_action_log = np.loadtxt(os.path.join(transitions_directory, 'executed-action.log.txt'), delimiter=' ', ndmin=2)
 max_iteration = executed_action_log.shape[0]
 executed_action_log = executed_action_log[0:max_iteration,:]
-reward_value_log = np.loadtxt(os.path.join(transitions_directory, 'reward-value.log.txt'), delimiter=' ')
+reward_value_log = np.loadtxt(os.path.join(transitions_directory, 'reward-value.log.txt'), delimiter=' ', ndmin=1)
 reward_value_log = reward_value_log[0:max_iteration]
-clearance_log = np.loadtxt(os.path.join(transitions_directory, 'clearance.log.txt'), delimiter=' ')
+clearance_log = np.loadtxt(os.path.join(transitions_directory, 'clearance.log.txt'), delimiter=' ', ndmin=1)
 max_trials = len(clearance_log)
 clearance_log = np.concatenate((np.asarray([0]), clearance_log), axis=0).astype(int)
 
@@ -43,6 +43,9 @@ for trial_idx in range(1,len(clearance_log)):
     # Get indices of pushing and grasping actions for current trial
     tmp_grasp_attempt_ind = np.argwhere(tmp_executed_action_log == 1)
     tmp_push_attempt_ind = np.argwhere(tmp_executed_action_log == 0)
+
+    if len(tmp_grasp_attempt_ind) == 0:
+        continue
 
     grasp_to_push_ratio[trial_idx-1] = float(len(tmp_grasp_attempt_ind))/float(len(tmp_executed_action_log))
 
